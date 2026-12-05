@@ -11,7 +11,7 @@ require_relative "jdogo/decoder"
 require_relative "jdogo/legacy"
 
 # JDogo reads and writes JDogo, a compact, lossless text format for JSON-like data, aimed at LLM
-# prompts and APIs. It implements JDogo spec 2.3.0 and writes the same bytes as the Java, Python,
+# prompts and APIs. It implements JDogo spec 2.3.1 and writes the same bytes as the Java, Python,
 # TypeScript, Go, Dart and Swift SDKs on every shared conformance vector.
 #
 # A list of objects becomes a table whose structure appears once, in a header:
@@ -19,14 +19,15 @@ require_relative "jdogo/legacy"
 #   rows = [{ "id" => 1, "name" => "Ana", "city" => "Paris" },
 #           { "id" => 2, "name" => "Bo", "city" => "Oslo" }]
 #   text = JDogo.encode(rows) # => "@id,name,city\n1,Ana,Paris\n2,Bo,Oslo"
-#   JDogo.read(text)          # => the same rows
+#   JDogo.decode(text)        # => the same rows
+#   JDogo.encode(rows, mode: :readable) # full keys and values, for logs
 #
 # Decoded values are plain Ruby: nil, true, false, String, Integer (any size), Float, Array and Hash
 # (String keys, in the order they were written). The encoders also accept Symbols, Hashes with Symbol
 # keys, other Numerics and objects that respond to as_json or to_h.
 module JDogo
   # The JDogo specification this library implements.
-  SPEC_VERSION = "2.3.0"
+  SPEC_VERSION = "2.3.1"
 
   # Default limits of the readers, the same in every SDK: documents nested deeper than 64 levels or
   # holding more than 100,000 items in one list are refused. The encoders refuse values nested deeper
@@ -34,23 +35,44 @@ module JDogo
   MAX_DEPTH = 64
   MAX_COLLECTION = 100_000
 
+  # The forms JDogo.encode writes, the same three in every JDogo SDK.
+  MODES = %i[compact readable typed].freeze
+
   module_function
 
   # ---------------------------------------------------------------- writing
 
-  # Returns the compact JDogo document for value: the lossless default format, the same bytes the other
-  # SDKs write. JDogo.read or JDogo.decode gives the value back.
+  # Returns the JDogo text for value, by default the compact document: the lossless default format, the
+  # same bytes the other SDKs write. JDogo.decode gives the value back.
   #
+  # mode: :compact (default), :readable (full keys and values, for logs and prompts) or :typed (the
+  # compact text after a '!JDOGO/2 @doc' line), as in every JDogo SDK; a String works too.
   # time_deltas: writes columns of canonical UTC timestamps ('2026-11-01T08:05:51Z', or with exactly
-  # three fraction digits) as '+t' / '+t3' differences (spec 2.2). Readers that only know spec 2.1
-  # reject such documents, so turn it on once every reader is on 2.2.
-  def encode(value, time_deltas: false)
-    Encoder.encode_compact(Value.normalize(value), time_deltas)
+  # three fraction digits) as '+t' / '+t3' differences (spec 2.2), in :compact mode only. Readers that
+  # only know spec 2.1 reject such documents, so turn it on once every reader is on 2.2.
+  # Raises ArgumentError for an unknown mode, or time_deltas with a mode other than :compact.
+  def encode(value, mode: :compact, time_deltas: false)
+    mode = mode.to_s.to_sym if mode.is_a?(String)
+    raise ArgumentError, "unknown mode #{mode.inspect}: use :compact, :readable or :typed" unless MODES.include?(mode)
+    raise ArgumentError, "time_deltas works with mode :compact only" if time_deltas && mode != :compact
+
+    normalized = Value.normalize(value)
+    case mode
+    when :readable then ReadableEncoder.encode(normalized, "", false)
+    when :typed
+      return "#{Legacy::TYPED_V1_HEADER}\nnull" if value.nil?
+
+      "#{Legacy::TYPED_DOC_MARKER}\n#{Encoder.encode_compact(normalized, false)}"
+    else Encoder.encode_compact(normalized, time_deltas)
+    end
   end
 
   # Returns typed JDogo: the line '!JDOGO/2 @doc' followed by the compact document. nil is written as
   # '!JDOGO/2 @mode TYPED' and a line 'null', as Java writes it.
+  #
+  # Deprecated since 3.0: use JDogo.encode(value, mode: :typed). Kept until 3.1.
   def encode_typed(value, time_deltas: false)
+    warn("JDogo.encode_typed is deprecated: use JDogo.encode(value, mode: :typed)", category: :deprecated, uplevel: 1)
     text = encode(value, time_deltas: time_deltas)
     return "#{Legacy::TYPED_V1_HEADER}\nnull" if value.nil?
 
@@ -78,19 +100,17 @@ module JDogo
 
   # ---------------------------------------------------------------- reading
 
-  # Reads a JDogo document, which includes any JSON text. Empty or whitespace-only text reads as nil.
-  # Text that is not a valid document raises JDogo::ParseError (JDogo::LimitError past the limits);
-  # decode never falls back to a looser reading. Use JDogo.read to also accept typed JDogo and text
-  # written by JDogo 1.x.
-  def decode(text, max_depth: MAX_DEPTH, max_collection: MAX_COLLECTION)
-    Decoder.decode(text_arg(text), max_depth, max_collection)
-  end
+  # Reads JDogo text, the same in every JDogo SDK: compact, readable and typed ('!JDOGO/2') text, any
+  # JSON, and text written by JDogo 1.x when it is not a valid document and carries a 1.x marker (spec
+  # 2.1 section 10). A byte-order mark is ignored and empty or whitespace-only text reads as nil.
+  # Invalid text raises JDogo::ParseError, a limit JDogo::LimitError; decode never makes up values.
+  #
+  # document_only: reads compact and readable documents and JSON only, as decode did in 2.x: typed and
+  # 1.x text raise JDogo::ParseError. For input that must be a document.
+  def decode(text, max_depth: MAX_DEPTH, max_collection: MAX_COLLECTION, document_only: false)
+    return Decoder.decode(text_arg(text), max_depth, max_collection) if document_only
 
-  # The default reader (spec 2.1 section 10): it ignores a byte-order mark, reads typed JDogo
-  # ('!JDOGO/2') and documents, and reads text as JDogo 1.x only when it is not a valid document and
-  # carries a 1.x marker. Anything else that does not parse raises the document reader's error.
-  def read(text, max_depth: MAX_DEPTH, max_collection: MAX_COLLECTION)
-    text = Text.valid_text(text_arg(text)).delete_prefix("﻿")
+    text = Text.valid_text(text_arg(text)).delete_prefix("\uFEFF")
     legacy = Legacy.new(max_depth, max_collection)
     return legacy.decode_typed(text) if Legacy.trim_space(text).start_with?("!JDOGO/2")
 
@@ -103,11 +123,19 @@ module JDogo
     end
   end
 
-  # Ruby-style names: JDogo.dump writes compact JDogo, JDogo.load reads any JDogo text.
+  # JDogo.decode, under its 2.x name.
+  #
+  # Deprecated since 3.0: use JDogo.decode, which reads the same text. Kept until 3.1.
+  def read(text, max_depth: MAX_DEPTH, max_collection: MAX_COLLECTION)
+    warn("JDogo.read is deprecated: use JDogo.decode", category: :deprecated, uplevel: 1)
+    decode(text, max_depth: max_depth, max_collection: max_collection)
+  end
+
+  # Ruby-style names: JDogo.dump writes compact JDogo, JDogo.load reads any JDogo text (JDogo.decode).
   def dump(value, time_deltas: false) = encode(value, time_deltas: time_deltas)
 
   def load(text, max_depth: MAX_DEPTH, max_collection: MAX_COLLECTION)
-    read(text, max_depth: max_depth, max_collection: max_collection)
+    decode(text, max_depth: max_depth, max_collection: max_collection)
   end
 
   # ---------------------------------------------------------------- JSON and equality helpers

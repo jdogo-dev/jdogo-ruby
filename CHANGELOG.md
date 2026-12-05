@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## v3.0.0 (unreleased)
+
+The first release, with the 3.0 names that every JDogo SDK shares. It implements spec 2.3.1 and writes the same bytes as the Java, Python, TypeScript, Go, Dart, Swift, Rust, C# and PHP SDKs.
+
+- **`encode` takes a mode:** `JDogo.encode(v, mode: :readable)` or `mode: :typed` (a String works too); `:compact` is the default. An unknown mode, or `time_deltas` with another mode, raises `ArgumentError`.
+- **`decode` reads everything** (typed JDogo, documents, any JSON, and JDogo 1.x when the text carries a 1.x marker), as `decode` does in every SDK; `JDogo.load` uses it. `JDogo.read` and `JDogo.encode_typed` remain, deprecated, until 3.1. `JDogo.decode(text, document_only: true)` keeps 2.x `decode`: documents and JSON only.
+- `SPEC_VERSION` is `2.3.1` (it said 2.3.0). Tests run the shared 3.0 API vectors (`spec/fixtures/api_vectors.json`, 56 cases); the spec submodule moves to jdogo-spec 75f9119.
+- CI reads the private `jdogo-spec` with the `SUBMODULES_TOKEN` secret.
 
 Spec 2.3.1 (round trips), with Java, Python, TypeScript, Go, Dart and Swift:
 - Record lines (`@:`) read a list or object followed by another field (`a=[1] b=2` failed), and write a fraction with its leading zero (`b=-0.25`; `-.25` read back as text).
@@ -8,9 +15,7 @@ Spec 2.3.1 (round trips), with Java, Python, TypeScript, Go, Dart and Swift:
 - A top-level string that starts with U+FEFF or `!JDOGO/` is quoted (the BOM was dropped; `"!JDOGO/2 @mode TYPED"` read back as null).
 - Tests run the spec's `round_trip_vectors.json`, and the random round-trip test no longer tolerates fractions read back as text.
 
-## v2.4.0 (unreleased)
-
-First release, in step with JDogo 2.4.0 for Python, TypeScript, Go, Dart and Swift and 2.4.1 for Java.
+The codec, built as v2.4.0 and never published:
 
 - The codec for JDogo spec 2.3.0: `JDogo.encode` (compact, with `time_deltas: true` for spec 2.2 time columns), `encode_readable` (with `question:` and `dense_rows:`), `encode_typed`, `encode_value`, `decode` and `read` (typed JDogo and the JDogo 1.x reader as the spec requires), with `dump` and `load` as Ruby-style names.
 - Plain Ruby values: Hashes keep key order, Integers of any size stay exact, `88` stays an integer and `88.0` a float. Symbols, Symbol keys, `Struct`, `Data` and objects with `as_json` or `to_h` are accepted when encoding.
