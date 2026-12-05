@@ -12,7 +12,7 @@ class TestJDogo < Minitest::Test
     assert_equal rows, JDogo.decode(text)
     assert_equal text, JDogo.dump(rows)
     assert_equal rows, JDogo.load(text)
-    assert_equal "2.3.1", JDogo::SPEC_VERSION
+    assert_equal "2.3.2", JDogo::SPEC_VERSION
     assert_equal "3.0.0", JDogo::VERSION
   end
 
