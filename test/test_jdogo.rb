@@ -9,11 +9,11 @@ class TestJDogo < Minitest::Test
     rows = [{ "id" => 1, "name" => "Ana", "city" => "Paris" }, { "id" => 2, "name" => "Bo", "city" => "Oslo" }]
     text = JDogo.encode(rows)
     assert_equal "@id,name,city\n1,Ana,Paris\n2,Bo,Oslo", text
-    assert_equal rows, JDogo.read(text)
+    assert_equal rows, JDogo.decode(text)
     assert_equal text, JDogo.dump(rows)
     assert_equal rows, JDogo.load(text)
-    assert_equal "2.3.0", JDogo::SPEC_VERSION
-    assert_equal "2.4.0", JDogo::VERSION
+    assert_equal "2.3.1", JDogo::SPEC_VERSION
+    assert_equal "3.0.0", JDogo::VERSION
   end
 
   def test_ruby_values_are_accepted
@@ -137,24 +137,24 @@ class TestJDogo < Minitest::Test
   end
 
   def test_typed
-    assert_equal "!JDOGO/2 @mode TYPED\nnull", JDogo.encode_typed(nil)
-    assert_equal "!JDOGO/2 @doc\n[1,2]", JDogo.encode_typed([1, 2])
-    assert_equal [1, 2], JDogo.read("!JDOGO/2 @doc\r\n[1,2]")
-    assert_nil JDogo.read(JDogo.encode_typed(nil))
+    assert_equal "!JDOGO/2 @mode TYPED\nnull", JDogo.encode(nil, mode: :typed)
+    assert_equal "!JDOGO/2 @doc\n[1,2]", JDogo.encode([1, 2], mode: :typed)
+    assert_equal [1, 2], JDogo.decode("!JDOGO/2 @doc\r\n[1,2]")
+    assert_nil JDogo.decode(JDogo.encode(nil, mode: :typed))
     assert_equal [{ "a" => 1, "b" => "x" }, { "a" => 2, "b" => nil }],
-                 JDogo.read("!JDOGO/2 @mode TYPED\n@fields a:int,b:str\n1|x\n2|~")
-    assert_equal [nil, nil], JDogo.read("!JDOGO/2 @mode TYPED\n@list nulls count=2")
-    assert_equal [], JDogo.read("!JDOGO/2 @mode TYPED\n@list empty")
-    assert_equal [1, "a"], JDogo.read("!JDOGO/2 @mode TYPED\n@type list\n[1,a]")
+                 JDogo.decode("!JDOGO/2 @mode TYPED\n@fields a:int,b:str\n1|x\n2|~")
+    assert_equal [nil, nil], JDogo.decode("!JDOGO/2 @mode TYPED\n@list nulls count=2")
+    assert_equal [], JDogo.decode("!JDOGO/2 @mode TYPED\n@list empty")
+    assert_equal [1, "a"], JDogo.decode("!JDOGO/2 @mode TYPED\n@type list\n[1,a]")
   end
 
   def test_legacy
-    assert_equal({ "a" => 1, "b" => "x|y" }, JDogo.read("@a,b\n1|x\\|y"))
+    assert_equal({ "a" => 1, "b" => "x|y" }, JDogo.decode("@a,b\n1|x\\|y"))
     assert_equal [{ "a" => [1, 2], "b" => { "k" => true } }, nil],
-                 JDogo.read("@a,b\n[1,2]|{k=true}\nnull")
-    assert_equal [], JDogo.read("@empty[]")
-    assert_raises(JDogo::LimitError) { JDogo.read("@nulls[5]", max_collection: 4) }
-    assert_raises(JDogo::ParseError) { JDogo.decode("@a,b\n1|2") }
+                 JDogo.decode("@a,b\n[1,2]|{k=true}\nnull")
+    assert_equal [], JDogo.decode("@empty[]")
+    assert_raises(JDogo::LimitError) { JDogo.decode("@nulls[5]", max_collection: 4) }
+    assert_equal({ "a" => 1, "b" => 2 }, JDogo.decode("@a,b\n1|2")) # 3.0: decode reads 1.x text, as in every SDK
   end
 
   def test_errors
@@ -181,7 +181,7 @@ class TestJDogo < Minitest::Test
   def test_whitespace_bom_and_crlf
     assert_nil JDogo.decode("")
     assert_nil JDogo.decode(" \r\n\t")
-    assert_equal [{ "a" => 1 }, { "a" => 2 }], JDogo.read("\uFEFF@a\r\n1\r\n2\r\n")
+    assert_equal [{ "a" => 1 }, { "a" => 2 }], JDogo.decode("\uFEFF@a\r\n1\r\n2\r\n")
   end
 
   def test_same_value_helper
