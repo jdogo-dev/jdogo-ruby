@@ -69,8 +69,8 @@ class TestRandom < Minitest::Test
     3000.times do
       v = random_value(r, 0)
       [JDogo.encode(v), JDogo.encode(v, time_deltas: true), JDogo.encode_readable(v),
-       JDogo.encode_readable(v, dense_rows: true), JDogo.encode_typed(v), JDogo.encode_value(v)].each do |text|
-        assert_same_value v, JDogo.read(text), "value #{JDogo.generate_json(v)}\nwritten #{text.inspect}"
+       JDogo.encode_readable(v, dense_rows: true), JDogo.encode(v, mode: :typed), JDogo.encode_value(v)].each do |text|
+        assert_same_value v, JDogo.decode(text), "value #{JDogo.generate_json(v)}\nwritten #{text.inspect}"
       end
     end
   end
@@ -90,7 +90,7 @@ class TestRandom < Minitest::Test
         end
       end
       [text, text.b[0, r.rand(text.bytesize + 1)]].each do |t|
-        %i[decode read].each do |m|
+        %i[decode].each do |m|
           JDogo.public_send(m, t)
         rescue JDogo::Error
           nil

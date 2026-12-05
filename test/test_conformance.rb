@@ -35,7 +35,7 @@ class TestConformance < Minitest::Test
       id = vec["id"]
       data = vec["data"]
       assert_same_value data, JDogo.decode(JDogo.encode(data)), id
-      assert_same_value data, JDogo.read(JDogo.encode_typed(data)), "#{id} (typed)"
+      assert_same_value data, JDogo.decode(JDogo.encode(data, mode: :typed)), "#{id} (typed)"
     end
   end
 
@@ -97,9 +97,9 @@ class TestConformance < Minitest::Test
   def test_read_vectors
     fixture("read_vectors.json")["cases"].each do |c|
       if c["expected"] == "error"
-        assert_raises(JDogo::Error, c["name"]) { JDogo.read(c["text"]) }
+        assert_raises(JDogo::Error, c["name"]) { JDogo.decode(c["text"]) }
       else
-        assert_same_value c["expected"], JDogo.read(c["text"]), c["name"]
+        assert_same_value c["expected"], JDogo.decode(c["text"]), c["name"]
       end
     end
   end
@@ -135,10 +135,10 @@ class TestConformance < Minitest::Test
             else flunk "#{name}: unknown mode #{c['mode']}"
             end
       assert_equal c["expected"], got, name
-      assert_same_value c["value"], JDogo.read(got), "#{name} (read back)"
+      assert_same_value c["value"], JDogo.decode(got), "#{name} (read back)"
     end
     f["decode"].each do |c|
-      assert_same_value c["expected"], JDogo.read(c["text"]), c["name"]
+      assert_same_value c["expected"], JDogo.decode(c["text"]), c["name"]
     end
   end
 
@@ -152,9 +152,9 @@ class TestConformance < Minitest::Test
     assert_equal 17, extra["cases"].size
     (shared + extra["cases"]).each do |c|
       if c["error"] == true
-        assert_raises(JDogo::Error, c["name"]) { JDogo.read(c["text"]) }
+        assert_raises(JDogo::Error, c["name"]) { JDogo.decode(c["text"]) }
       else
-        assert_same_value c["expected"], JDogo.read(c["text"]), c["name"]
+        assert_same_value c["expected"], JDogo.decode(c["text"]), c["name"]
       end
     end
   end
