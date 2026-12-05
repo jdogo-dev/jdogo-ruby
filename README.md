@@ -11,7 +11,7 @@ JDogo is a compact, lossless text format for JSON-like data, made for LLM prompt
 
 `id+` stores each id as the difference from the one above.
 
-This gem implements **JDogo spec 2.3.0**. It writes the same bytes as the [Java](https://github.com/jdogo-dev/jdogo-java), [Python](https://github.com/jdogo-dev/jdogo-python), [TypeScript](https://github.com/jdogo-dev/jdogo-js), [Go](https://github.com/jdogo-dev/jdogo-go), [Dart](https://github.com/jdogo-dev/jdogo-dart) and [Swift](https://github.com/jdogo-dev/jdogo-swift) SDKs on every shared vector in [jdogo-spec](https://github.com/jdogo-dev/jdogo-spec), and reads everything they write.
+This gem implements **JDogo spec 2.3.1**. It writes the same bytes as the [Java](https://github.com/jdogo-dev/jdogo-java), [Python](https://github.com/jdogo-dev/jdogo-python), [TypeScript](https://github.com/jdogo-dev/jdogo-js), [Go](https://github.com/jdogo-dev/jdogo-go), [Dart](https://github.com/jdogo-dev/jdogo-dart) and [Swift](https://github.com/jdogo-dev/jdogo-swift) SDKs on every shared vector in [jdogo-spec](https://github.com/jdogo-dev/jdogo-spec), and reads everything they write.
 
 ## Install
 
@@ -22,7 +22,7 @@ gem install jdogo
 or in a Gemfile:
 
 ```ruby
-gem "jdogo", "~> 2.4"
+gem "jdogo", "~> 3.0"
 ```
 
 Ruby 3.1 or newer. No runtime dependencies.
@@ -40,11 +40,11 @@ orders = [
 text = JDogo.encode(orders)
 # => "@id,status,total\n1001,shipped,20\n1002,pending,25.5"
 
-JDogo.read(text)
+JDogo.decode(text)
 # => [{"id"=>1001, "status"=>"shipped", "total"=>20}, {"id"=>1002, "status"=>"pending", "total"=>25.5}]
 ```
 
-`JDogo.dump` and `JDogo.load` are the same as `encode` and `read`, in the style of `JSON` and `Marshal`.
+`JDogo.dump` and `JDogo.load` are the same as `encode` and `decode`, in the style of `JSON` and `Marshal`.
 
 ## Modes
 
@@ -52,14 +52,15 @@ JDogo.read(text)
 |---|---|---|
 | `JDogo.encode(v)` | The compact document: column differences (`id+`), dictionaries (`status@a;b`), shared prefixes and suffixes (`email$@example.com`), constants (`n=42`), ditto marks (`^`). The default, lossless format. | 2.0, 2.3 |
 | `JDogo.encode(v, time_deltas: true)` | The same, with columns of UTC timestamps stored as differences (`ts+t`, `ts+t3`). Readers on spec 2.1 reject them, so turn it on once every reader is on 2.2. | 2.2 |
-| `JDogo.encode_readable(v)` | Readable JDogo: full keys and values, no differences or dictionaries; wide sparse rows as `@:` record lines. Larger, but easy to read in logs and prompts. `question:` and `dense_rows: true` match the other SDKs' prompt encoder. | 2.3 §3 |
-| `JDogo.encode_typed(v)` | Typed JDogo: a line `!JDOGO/2 @doc`, then the compact document. | 2.0 §8 |
+| `JDogo.encode(v, mode: :readable)` | Readable JDogo: full keys and values, no differences or dictionaries; wide sparse rows as `@:` record lines. Larger, but easy to read in logs and prompts. `question:` and `dense_rows: true` match the other SDKs' prompt encoder. | 2.3 §3 |
+| `JDogo.encode(v, mode: :typed)` | Typed JDogo: a line `!JDOGO/2 @doc`, then the compact document. | 2.0 §8 |
 | `JDogo.encode_value(v)` | One value on one line, readable on its own (a context value, a tool payload). | 2.1 §2 |
 
 | Method | Reads |
 |---|---|
-| `JDogo.read(text)` | The default reader (spec 2.1 §10): ignores a byte-order mark, reads typed JDogo and documents (which include any JSON), and falls back to the JDogo 1.x reader only when the text is not a valid document and carries a 1.x marker. |
-| `JDogo.decode(text)` | Documents and JSON only. |
+| `JDogo.decode(text)` | Everything, as in every JDogo SDK (spec 2.1 §10): ignores a byte-order mark, reads compact, readable and typed JDogo and any JSON, and falls back to the JDogo 1.x reader only when the text is not a valid document and carries a 1.x marker. |
+
+The 3.0 names are the same in every JDogo SDK: `encode` with a `mode:` and `decode`. `JDogo.read` and `JDogo.encode_typed` still work but are deprecated until 3.1 (with `-W:deprecated`, Ruby prints a warning). In 2.x `decode` read documents and JSON only; it now also reads typed and 1.x text, and `JDogo.decode(text, document_only: true)` keeps the 2.x behaviour. `encode_readable(v, question: q, dense_rows: true)` stays for its options. An unknown mode, or `time_deltas` with a mode other than `:compact`, raises `ArgumentError`.
 
 Malformed text raises `JDogo::ParseError`, whose `offset` is the byte offset; readers never invent values such as nulls for missing cells. Documents nested deeper than 64 levels or with more than 100,000 items in one list raise `JDogo::LimitError` (change the limits with `max_depth:` and `max_collection:`). The encoders refuse values nested deeper than 64 levels, so they never write text a reader would reject. Every error is a `JDogo::Error`.
 

@@ -22,15 +22,15 @@ def run(mode, item)
 
   case mode
   when "encode", "timeencode", "typedencode", "reencode"
-    v = mode == "reencode" ? JDogo.decode(item) : JDogo.parse_json(item)
+    v = mode == "reencode" ? JDogo.decode(item, document_only: true) : JDogo.parse_json(item)
     text = case mode
            when "timeencode" then JDogo.encode(v, time_deltas: true)
-           when "typedencode" then JDogo.encode_typed(v)
+           when "typedencode" then JDogo.encode(v, mode: :typed)
            else JDogo.encode(v)
            end
     { "ok" => true, "text" => text }
   else
-    v = mode == "decode" ? JDogo.decode(item) : JDogo.read(item)
+    v = JDogo.decode(item, document_only: mode == "decode") # "decode": the document reader, as in the other bridges
     { "ok" => true, "json" => JDogo.generate_json(v) }
   end
 rescue StandardError, SystemStackError => e # anything but a JDogo::Error is a finding, reported like any other failure
