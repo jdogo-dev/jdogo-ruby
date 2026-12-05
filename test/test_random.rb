@@ -64,28 +64,13 @@ class TestRandom < Minitest::Test
     end
   end
 
-  # Known in every SDK (Java, Python, TypeScript, Go and this one), reported for the spec: '@:' record
-  # lines write a float between -1 and 1 as '.5' / '-.25' and the record reader reads it back as text.
-  # The random strings here never look like that, so turning such text back into floats keeps the rest
-  # of the round trip checked.
-  def fraction_strings_to_floats(v)
-    case v
-    when Array then v.map { |e| fraction_strings_to_floats(e) }
-    when Hash then v.transform_values { |e| fraction_strings_to_floats(e) }
-    when /\A-?\.[0-9]+(?:[eE][+-]?[0-9]+)?\z/ then Float(v.sub(".", "0."))
-    else v
-    end
-  end
-
   def test_random_values_round_trip_in_every_mode
     r = Random.new(1)
     3000.times do
       v = random_value(r, 0)
       [JDogo.encode(v), JDogo.encode(v, time_deltas: true), JDogo.encode_readable(v),
        JDogo.encode_readable(v, dense_rows: true), JDogo.encode_typed(v), JDogo.encode_value(v)].each do |text|
-        back = JDogo.read(text)
-        back = fraction_strings_to_floats(back) if text.start_with?("@:")
-        assert_same_value v, back, "value #{JDogo.generate_json(v)}\nwritten #{text.inspect}"
+        assert_same_value v, JDogo.read(text), "value #{JDogo.generate_json(v)}\nwritten #{text.inspect}"
       end
     end
   end
