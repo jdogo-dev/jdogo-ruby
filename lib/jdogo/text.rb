@@ -124,7 +124,8 @@ module JDogo
     # needs_quote_value?: whether a string value must be quoted so it reads back as the same string.
     def needs_quote_value?(s, in_wrap, top)
       return true if s.empty? || edge_space?(s)
-      return true if top && s.getbyte(0) == 64 # '@'
+      # '@' starts a document; spec 2.3.1 rule 7.3: readers drop a leading U+FEFF and take '!JDOGO/' for typed JDogo
+      return true if top && (s.getbyte(0) == 64 || s.start_with?("\uFEFF", "!JDOGO/"))
       return true if (in_wrap ? RAW_UNSAFE_WRAP : RAW_UNSAFE).match?(s)
       return true if SPECIAL_TOKENS.include?(s)
 

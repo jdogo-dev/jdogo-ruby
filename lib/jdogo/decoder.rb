@@ -570,7 +570,8 @@ module JDogo
       fail!("missing value") if eof?
       ch = peek
       return parse_quoted if ch == QUOTE
-      return parse_value(false, false) if !dense_cell && (ch == LBRACE || ch == LBRACKET)
+      # spec 2.3.1 rule 7.1: the space after the bracket separates the next field, so it is not skipped
+      return parse_value_raw(false) if !dense_cell && (ch == LBRACE || ch == LBRACKET)
 
       start = @p
       while @p < @n

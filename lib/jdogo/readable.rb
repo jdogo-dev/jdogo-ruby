@@ -370,7 +370,11 @@ module JDogo
         return "~" unless v.is_a?(String)
         return Text.write_raw_string(v, in_wrap) if f.prefix.bytesize + f.suffix.bytesize > v.bytesize
 
-        return Text.write_raw_string(Text.middle(v, f.prefix, f.suffix), in_wrap)
+        mid = Text.middle(v, f.prefix, f.suffix)
+        # spec 2.3.1 rule 7.2: readers take a leading '~' as null and a lone '^' as a ditto
+        return Text.quote(mid) if mid.start_with?("~", "^")
+
+        return Text.write_raw_string(mid, in_wrap)
       end
       return v.to_i.to_s if v.is_a?(Float) && f.trim_integral && Num.whole_under_1e15?(v) && !Num.neg_zero?(v)
 
@@ -515,7 +519,7 @@ module JDogo
         return "null" if v.nan? || v.infinite?
         return v.to_i.to_s if Num.whole_under_1e15?(v)
 
-        Num.drop_leading_zero(Num.java_double(v))
+        Num.java_double(v) # spec 2.3.1 rule 7.4: with the leading zero, which the record reader needs
       else
         bare = !v.empty? && !%w[~ true false].include?(v) && !NUMBER_TOKEN.match?(v) &&
                !v.start_with?("{", "[") && !HYBRID_UNSAFE.match?(v)

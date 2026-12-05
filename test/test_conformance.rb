@@ -122,6 +122,26 @@ class TestConformance < Minitest::Test
     end
   end
 
+  # Spec 2.3.1 section 7: values every writer must write so that they read back unchanged.
+  def test_round_trip_vectors
+    f = fixture("round_trip_vectors.json")
+    assert_operator f["encode"].size, :>=, 13
+    f["encode"].each do |c|
+      name = c["name"]
+      got = case c["mode"]
+            when "compact" then JDogo.encode(c["value"])
+            when "readable" then JDogo.encode_readable(c["value"])
+            when "value" then JDogo.encode_value(c["value"])
+            else flunk "#{name}: unknown mode #{c['mode']}"
+            end
+      assert_equal c["expected"], got, name
+      assert_same_value c["value"], JDogo.read(got), "#{name} (read back)"
+    end
+    f["decode"].each do |c|
+      assert_same_value c["expected"], JDogo.read(c["text"]), c["name"]
+    end
+  end
+
   # The shared reader edge cases (spec fixtures/read_edge_cases.json: 1.x text, escapes, every document
   # kind, CRLF, malformed input), then test/read_edge_cases_extra.json: cases where the spec leaves the
   # result open and this SDK reads as Python, TypeScript and Go do (typed text, 1.x details, 1e-400).
