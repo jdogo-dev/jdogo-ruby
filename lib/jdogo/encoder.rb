@@ -10,7 +10,10 @@ module JDogo
   # @api private
   class Field
     attr_accessor :name, :kind, :sub, :wrapped, :const_val, :dict, :dict_index, :prefix, :suffix, :delta,
-                  :time_unit, :trim_integral, :prev, :has_prev, :prev_val
+                  :time_unit, :trim_integral, :prev, :has_prev, :prev_val,
+                  # Copy sizes (spec 2.3.2 rule 8.1), in bytes: the text as written of the constant, each
+                  # dictionary entry, the prefix plus suffix, and the cell that a '^' repeats.
+                  :const_size, :dict_sizes, :affix_size, :prev_size
 
     def initialize(name)
       @name = name
@@ -25,6 +28,9 @@ module JDogo
       @delta = false
       @time_unit = TimeColumn::SECONDS
       @trim_integral = false # readable encoder: whole floats in this column are written as integers
+      @const_size = 0
+      @dict_sizes = nil
+      @affix_size = 0
       reset
     end
 
@@ -32,6 +38,7 @@ module JDogo
       @prev = 0
       @has_prev = false
       @prev_val = nil
+      @prev_size = 0
     end
 
     # next_diff returns the difference from the previous running value (the value itself on the first

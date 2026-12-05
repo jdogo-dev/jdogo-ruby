@@ -51,13 +51,14 @@ module JDogo
       when Array then normalize_array(v, depth, limit)
       when Hash then normalize_hash(v, depth, limit)
       when Symbol then Text.valid_text(v.to_s)
-      when Numeric
-        begin
-          Float(v)
-        rescue StandardError => e
-          raise EncodeError, "cannot encode #{v.class}: #{e.message}"
-        end
+      when Numeric then normalize_number(v)
+      when Time
+        require "time"
+        v.iso8601(3) # as Rails writes it: 2026-01-02T03:04:05.000Z
       else
+        return v.iso8601(3) if defined?(DateTime) && v.is_a?(DateTime)
+        return v.iso8601 if defined?(Date) && v.is_a?(Date)
+
         if v.respond_to?(:as_json)
           normalize(v.as_json, depth, limit)
         elsif v.respond_to?(:to_h)
@@ -66,6 +67,21 @@ module JDogo
           raise EncodeError, "cannot encode #{v.class}"
         end
       end
+    end
+
+    # Other Numerics are written as floats. A BigDecimal that a float cannot hold exactly is refused
+    # rather than rounded (BigDecimal("12345678901234567.891") would become 12345678901234568).
+    def normalize_number(v)
+      f = Float(v)
+      if defined?(BigDecimal) && v.is_a?(BigDecimal) && v.finite? && BigDecimal(f.to_s) != v
+        raise EncodeError, "cannot encode the BigDecimal #{v.to_s("F")} exactly: a JDogo number is a float, " \
+                           "which would round it; convert it to a String, or to a Float if rounding is acceptable"
+      end
+      f
+    rescue EncodeError
+      raise
+    rescue StandardError => e
+      raise EncodeError, "cannot encode #{v.class}: #{e.message}"
     end
 
     def check_depth(depth, limit)

@@ -1,5 +1,14 @@
 # Changelog
 
+
+## Unreleased
+
+Spec 2.3.2. No output changes for any value that encoded in 3.0.0.
+
+- **Security: expansion limit (spec 2.3.2 section 8).** Column constants, dictionary entries, prefixes, suffixes and `^` cells let a short document stand for far more data: 0.3 MB could read as 10 GB, and each repeated list or object was copied. `JDogo.decode` now counts what these copy (in bytes) and raises `JDogo::LimitError` past 50,000,000 (`max_expansion:`, `JDogo::MAX_EXPANSION`).
+- **`Time`, `DateTime` and `Date` encode as ISO 8601** (`2026-01-02T03:04:05.000Z`, `2026-01-02`), as Rails writes them; they raised `EncodeError` before.
+- **`BigDecimal` is never rounded silently:** one a float holds exactly is written as before; any other (`BigDecimal("12345678901234567.891")`) raises `EncodeError` instead of being written as `12345678901234568`.
+- A limit error is no longer retried as 1.x text.
 ## v3.0.0 (2026-12-05)
 
 The first release, with the 3.0 names that every JDogo SDK shares. It implements spec 2.3.1 and writes the same bytes as the Java, Python, TypeScript, Go, Dart, Swift, Rust, C# and PHP SDKs.
