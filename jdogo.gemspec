@@ -7,8 +7,8 @@ Gem::Specification.new do |spec|
   spec.version = JDogo::VERSION
   spec.authors = ["JDogo contributors"]
   spec.summary = "JDogo: a compact, lossless text format for JSON-like data in LLM prompts"
-  spec.description = "Reads and writes JDogo (spec 2.3.0): compact, readable and typed documents, byte for byte " \
-                     "the same as the Java, Python, TypeScript, Go, Dart and Swift SDKs."
+  spec.description = "Reads and writes JDogo (spec 2.3.1): compact, readable and typed documents, byte for byte " \
+                     "the same as the Java, Python, TypeScript, Go, Dart, Swift, Rust, C# and PHP SDKs."
   spec.homepage = "https://github.com/jdogo-dev/jdogo-ruby"
   spec.license = "Apache-2.0"
   spec.required_ruby_version = ">= 3.1"

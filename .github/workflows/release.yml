@@ -1,7 +1,10 @@
 name: Release
 
 # Pushing a tag vX.Y.Z tests, builds and publishes that version of the jdogo gem to RubyGems.
-# Needs the RUBYGEMS_API_KEY secret (a rubygems.org API key with the push_rubygem scope).
+# RubyGems trusted publishing: no API key is stored. The rubygems.org trusted publisher for jdogo allows this
+# workflow (release.yml, environment "release"); configure-rubygems-credentials trades the job's GitHub OIDC
+# token for a short-lived key. RUBYGEMS_OWNER_ID (a repository variable, the rubygems.org account ID) is
+# needed for the first push through a pending trusted publisher, which creates the gem.
 
 on:
   push:
@@ -57,9 +60,12 @@ jobs:
     name: Publish to RubyGems
     needs: build
     runs-on: ubuntu-latest
-    # Publishing runs in the "release" environment: add required reviewers there so every release waits
-    # for an approval, and keep the registry key as an environment secret.
+    # Publishing runs in the "release" environment, which the trusted publisher names: add required reviewers
+    # there so every release waits for an approval.
     environment: release
+    permissions:
+      contents: read
+      id-token: write   # RubyGems trusted publishing
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -68,7 +74,9 @@ jobs:
       - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           ruby-version: '3.3'
+      - name: RubyGems credentials (trusted publishing)
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        with:
+          owner: ${{ vars.RUBYGEMS_OWNER_ID }}
       - name: Push
-        env:
-          GEM_HOST_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
         run: gem push dist/*.gem
