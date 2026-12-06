@@ -48,16 +48,16 @@ module JDogo
                 114 => "\r", 116 => "\t" }.freeze
 
     # decode reads a document (any JSON text is one). Empty or whitespace-only text reads as nil.
-    def self.decode(text, max_depth, max_collection)
+    def self.decode(text, max_depth, max_collection, max_expansion = MAX_EXPANSION)
       text = Text.valid_text(text)
       text = text.byteslice(3, text.bytesize - 3) if text.start_with?("\uFEFF") # not part of the document
       s = text.end_with?("\n", "\r") ? text.sub(/[\r\n]+\z/, "") : text
       return nil if s.match?(/\A[ \t\r\n]*\z/)
 
-      new(s, max_depth, max_collection).document
+      new(s, max_depth, max_collection, max_expansion).document
     end
 
-    def initialize(s, max_depth, max_collection)
+    def initialize(s, max_depth, max_collection, max_expansion = MAX_EXPANSION)
       @s = s
       @n = s.bytesize
       @p = 0
@@ -65,6 +65,24 @@ module JDogo
       @depth = 0
       @max_depth = max_depth
       @max_collection = max_collection
+      @max_expansion = max_expansion
+      @expansion = 0
+    end
+
+    # copy counts a copied value (spec 2.3.2 rule 8.1) and fails past the expansion limit (rule 8.2).
+    def copy(size)
+      @expansion += size
+      return if @expansion <= @max_expansion
+
+      raise LimitError, "Maximum expansion exceeded: more than #{@max_expansion} characters copied by " \
+                        "constants, dictionaries, prefixes, suffixes and '^' cells"
+    end
+
+    # written_size is the byte length of @s[start, finish) without the spaces and tabs at its end
+    # (rule 8.1: the text as written).
+    def written_size(start, finish)
+      finish -= 1 while finish > start && ((c = @s.getbyte(finish - 1)) == SP || c == TAB)
+      finish - start
     end
 
     # ---------------------------------------------------------------- cursor
@@ -335,17 +353,24 @@ module JDogo
         expect(RBRACE)
       when EQ
         @p += 1
-        v = parse_value(false, false)
+        skip_ws(false)
+        start = @p
+        v = parse_value_raw(false)
         fail!("empty constant") if ABSENT.equal?(v)
+        f.const_size = written_size(start, @p)
+        skip_ws(false)
         f.kind = :const
         f.const_val = v
       when AT
         @p += 1
         f.kind = :dict
         f.dict = []
+        f.dict_sizes = []
         loop do
           # Read like Java's readRaw: up to , ] } ; or the line end; ':' and brackets are text.
+          start = @p
           f.dict << (at?(QUOTE) ? parse_quoted : parse_value_token(false))
+          f.dict_sizes << written_size(start, @p)
           break unless at?(SEMI)
 
           @p += 1
@@ -383,7 +408,9 @@ module JDogo
         end
         f.kind = :affix
         stop = mod == CARET ? PREFIX_TEXT : SUFFIX_TEXT
+        start = @p
         val = at?(QUOTE) ? parse_quoted : trimmed(scan_span(stop))
+        f.affix_size += written_size(start, @p)
         if mod == CARET
           f.prefix = val
         else
@@ -404,6 +431,7 @@ module JDogo
     def parse_fields(fields, target, started, in_wrap)
       fields.each do |f|
         if f.kind == :const
+          copy(f.const_size)
           target[f.name] = copy_value(f.const_val) # each row gets its own copy of a list or object
           next
         end
@@ -498,12 +526,14 @@ module JDogo
         tok = parse_token(in_wrap)
         idx = DIGITS.match?(tok) ? tok.to_i : nil
         fail!("dictionary index out of range: #{tok.inspect}") if idx.nil? || idx >= f.dict.size # an error, as in Java
+        copy(f.dict_sizes[idx])
         return f.dict[idx]
       when :affix
         if at?(TILDE)
           @p += 1
           return nil
         end
+        copy(f.affix_size)
         return "#{f.prefix}#{running_value(f, in_wrap)}#{f.suffix}" if f.delta
 
         mid = at?(QUOTE) ? parse_quoted : parse_value_token(in_wrap)
@@ -522,12 +552,15 @@ module JDogo
         q += 1 while q < @n && ((c = @s.getbyte(q)) == SP || c == TAB)
         if q >= @n || DITTO_END.include?(@s.getbyte(q))
           @p += 1
+          copy(f.prev_size)
           return copy_value(f.prev_val)
         end
       end
+      start = @p
       v = parse_value_raw(in_wrap) # parse_fields has skipped the spaces before the cell
       unless ABSENT.equal?(v)
         f.prev_val = v
+        f.prev_size = written_size(start, @p)
         skip_ws(false)
       end
       v
