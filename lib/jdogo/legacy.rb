@@ -34,9 +34,10 @@ module JDogo
       rest.include?("|") || V1_OBJECT.match?(rest)
     end
 
-    def initialize(max_depth, max_collection)
+    def initialize(max_depth, max_collection, max_expansion = MAX_EXPANSION)
       @max_depth = max_depth
       @max_collection = max_collection
+      @max_expansion = max_expansion
     end
 
     def check_size(n)
@@ -59,7 +60,7 @@ module JDogo
       lines = Legacy.non_empty_lines(s)
       unless lines.drop(1).any? { |l| l.include?("|") }
         begin
-          return Decoder.decode(s, @max_depth, @max_collection)
+          return Decoder.decode(s, @max_depth, @max_collection, @max_expansion)
         rescue Error
           nil # read as 1.x below
         end
@@ -186,7 +187,7 @@ module JDogo
     # older '!JDOGO/2 @mode TYPED' layout.
     def decode_typed(text)
       marker = ["#{TYPED_DOC_MARKER}\n", "#{TYPED_DOC_MARKER}\r\n"].find { |m| text.start_with?(m) }
-      return Decoder.decode(text.byteslice(marker.bytesize..), @max_depth, @max_collection) if marker
+      return Decoder.decode(text.byteslice(marker.bytesize..), @max_depth, @max_collection, @max_expansion) if marker
 
       s = Legacy.trim_space(text)
       s = Legacy.trim_space(s.delete_prefix(TYPED_V1_HEADER)) if s.start_with?(TYPED_V1_HEADER)

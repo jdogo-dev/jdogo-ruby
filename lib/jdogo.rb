@@ -11,7 +11,7 @@ require_relative "jdogo/decoder"
 require_relative "jdogo/legacy"
 
 # JDogo reads and writes JDogo, a compact, lossless text format for JSON-like data, aimed at LLM
-# prompts and APIs. It implements JDogo spec 2.3.1 and writes the same bytes as the Java, Python,
+# prompts and APIs. It implements JDogo spec 2.3.2 and writes the same bytes as the Java, Python,
 # TypeScript, Go, Dart and Swift SDKs on every shared conformance vector.
 #
 # A list of objects becomes a table whose structure appears once, in a header:
@@ -27,13 +27,16 @@ require_relative "jdogo/legacy"
 # keys, other Numerics and objects that respond to as_json or to_h.
 module JDogo
   # The JDogo specification this library implements.
-  SPEC_VERSION = "2.3.1"
+  SPEC_VERSION = "2.3.2"
 
   # Default limits of the readers, the same in every SDK: documents nested deeper than 64 levels or
   # holding more than 100,000 items in one list are refused. The encoders refuse values nested deeper
   # than MAX_DEPTH, so they never write text a reader would reject.
   MAX_DEPTH = 64
   MAX_COLLECTION = 100_000
+  # Characters a document may copy through column constants, dictionaries, prefixes, suffixes and '^'
+  # cells (spec 2.3.2 section 8), counted in bytes.
+  MAX_EXPANSION = 50_000_000
 
   # The forms JDogo.encode writes, the same three in every JDogo SDK.
   MODES = %i[compact readable typed].freeze
@@ -107,16 +110,17 @@ module JDogo
   #
   # document_only: reads compact and readable documents and JSON only, as decode did in 2.x: typed and
   # 1.x text raise JDogo::ParseError. For input that must be a document.
-  def decode(text, max_depth: MAX_DEPTH, max_collection: MAX_COLLECTION, document_only: false)
-    return Decoder.decode(text_arg(text), max_depth, max_collection) if document_only
+  def decode(text, max_depth: MAX_DEPTH, max_collection: MAX_COLLECTION, max_expansion: MAX_EXPANSION,
+             document_only: false)
+    return Decoder.decode(text_arg(text), max_depth, max_collection, max_expansion) if document_only
 
     text = Text.valid_text(text_arg(text)).delete_prefix("\uFEFF")
-    legacy = Legacy.new(max_depth, max_collection)
+    legacy = Legacy.new(max_depth, max_collection, max_expansion)
     return legacy.decode_typed(text) if Legacy.trim_space(text).start_with?("!JDOGO/2")
 
     begin
-      Decoder.decode(text, max_depth, max_collection)
-    rescue Error
+      Decoder.decode(text, max_depth, max_collection, max_expansion)
+    rescue ParseError # a limit is the answer, not a sign of 1.x text
       raise unless Legacy.looks_v1?(text)
 
       legacy.decode_v1(text)
@@ -134,8 +138,8 @@ module JDogo
   # Ruby-style names: JDogo.dump writes compact JDogo, JDogo.load reads any JDogo text (JDogo.decode).
   def dump(value, time_deltas: false) = encode(value, time_deltas: time_deltas)
 
-  def load(text, max_depth: MAX_DEPTH, max_collection: MAX_COLLECTION)
-    decode(text, max_depth: max_depth, max_collection: max_collection)
+  def load(text, max_depth: MAX_DEPTH, max_collection: MAX_COLLECTION, max_expansion: MAX_EXPANSION)
+    decode(text, max_depth: max_depth, max_collection: max_collection, max_expansion: max_expansion)
   end
 
   # ---------------------------------------------------------------- JSON and equality helpers
