@@ -1,7 +1,7 @@
 # Changelog
 
 
-## Unreleased
+## v3.0.1 (2026-12-06)
 
 Spec 2.3.2. No output changes for any value that encoded in 3.0.0.
 
