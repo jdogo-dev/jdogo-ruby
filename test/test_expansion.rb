@@ -15,7 +15,7 @@ class TestExpansion < Minitest::Test
 
   def text_of(c)
     rep = c["repeat"]
-    rep ? c["text"] + ("\n#{rep["line"]}" * rep["count"]) : c["text"]
+    rep ? c["text"] + ("\n#{rep['line']}" * rep["count"]) : c["text"]
   end
 
   def test_every_expansion_vector
@@ -37,7 +37,7 @@ class TestExpansion < Minitest::Test
     assert_equal 150_000, JDogo.decode(big, max_collection: 200_000).size
   end
 
-  def test_time_and_date_are_iso_8601
+  def test_time_and_date_are_iso8601
     t = Time.utc(2026, 1, 2, 3, 4, 5)
     assert_equal({ "t" => "2026-01-02T03:04:05.000Z", "d" => "2026-01-02" },
                  JDogo.decode(JDogo.encode({ t: t, d: Date.new(2026, 1, 2) })))

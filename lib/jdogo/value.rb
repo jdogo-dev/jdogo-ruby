@@ -74,7 +74,7 @@ module JDogo
     def normalize_number(v)
       f = Float(v)
       if defined?(BigDecimal) && v.is_a?(BigDecimal) && v.finite? && BigDecimal(f.to_s) != v
-        raise EncodeError, "cannot encode the BigDecimal #{v.to_s("F")} exactly: a JDogo number is a float, " \
+        raise EncodeError, "cannot encode the BigDecimal #{v.to_s('F')} exactly: a JDogo number is a float, " \
                            "which would round it; convert it to a String, or to a Float if rounding is acceptable"
       end
       f
