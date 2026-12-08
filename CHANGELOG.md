@@ -1,6 +1,13 @@
 # Changelog
 
 
+## v3.0.2 (2026-12-08)
+
+Spec 2.3.2. No output changes: every document is written with the same bytes as 3.0.1.
+
+- No code changes.
+- Tests run the shared vectors of spec commit `89e5317` (6 new API cases).
+
 ## v3.0.1 (2026-12-06)
 
 Spec 2.3.2. No output changes for any value that encoded in 3.0.0.
