@@ -9,12 +9,12 @@
 </p>
 
 <p align="center">
-  <a href="https://rubygems.org/gems/jdogo"><img src="https://img.shields.io/gem/v/jdogo.svg?style=flat-square&logo=rubygems&logoColor=white&label=RubyGems&color=e9573f" alt="RubyGems"></a>
-  <a href="https://www.ruby-lang.org"><img src="https://img.shields.io/badge/Ruby-3.1%2B-cc342d?style=flat-square&logo=ruby&logoColor=white" alt="Ruby 3.1+"></a>
-  <a href="https://github.com/jdogo-dev/jdogo-spec"><img src="https://img.shields.io/badge/spec-2.3.2-0f172a?style=flat-square" alt="Spec 2.3.2"></a>
-  <a href="https://www.apache.org/licenses/LICENSE-2.0"><img src="https://img.shields.io/badge/license-Apache--2.0-10b981?style=flat-square" alt="Apache-2.0"></a>
-  <a href="https://jdogo.dev/docs/sdk/ruby"><img src="https://img.shields.io/badge/docs-jdogo.dev-f5b700?style=flat-square" alt="Docs"></a>
-  <a href="https://youtu.be/r4_eN3yPzdk"><img src="https://img.shields.io/badge/YouTube-Watch%20Film%20(1%3A47)-ef4444?style=flat-square&logo=youtube&logoColor=white" alt="Watch Official Film"></a>
+  <a href="https://rubygems.org/gems/jdogo"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/rubygems.svg" alt="RubyGems v3.0.1"></a>
+  <a href="https://www.ruby-lang.org"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/ruby-ver.svg" alt="Ruby 3.1+"></a>
+  <a href="https://github.com/jdogo-dev/jdogo-spec"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/spec.svg" alt="Spec 2.3.2"></a>
+  <a href="https://www.apache.org/licenses/LICENSE-2.0"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/license.svg" alt="Apache-2.0"></a>
+  <a href="https://jdogo.dev/docs/sdk/ruby"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/docs.svg" alt="Docs"></a>
+  <a href="https://youtu.be/r4_eN3yPzdk"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/youtube.svg" alt="Watch Official Film"></a>
 </p>
 
 <p align="center">
