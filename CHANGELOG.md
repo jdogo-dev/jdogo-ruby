@@ -9,7 +9,7 @@ All 11 JDogo SDKs are released together as 3.1.0, on jdogo-spec `471a217` (218 s
 - **Exact group-by scores:** `top`/`bottom`/`rank` group by `sum` or `avg` rank groups by their exact totals (A with 1e14 + 0.001 - 1e14 beats B with 0.0005), and ties compare exactly; `verify_result` recounts decimal sums and averages from the values as written, so a total of 0.001 after cancellation is `passed`.
 - The Ruby SDK has no `ask()`: compute is its own module.
 - **Full data view:** `format_compute_prompt(question, data, view: :full)` sends the data itself instead of the schema card: the instruction, then a JDogo AUTO data block (a plain-language note on the header features the table uses, `Data (N rows):` and the readable JDogo text, rows numbered from 20 rows), then the question, byte for byte the Python, TypeScript and Java full view. `view: :schema` stays the default; any other view raises `ArgumentError`. Tests check 16 prompts made by the Python SDK (`test/compute_full_view_vectors.json`).
-- Tests run all 218 shared compute vectors (`spec/fixtures/compute_vectors.json`) and the instruction vectors; the spec submodule moves to jdogo-spec `471a2dc`.
+- Tests run all 218 shared compute vectors (`spec/fixtures/compute_vectors.json`) and the instruction vectors; the spec submodule moves to jdogo-spec `471a217`.
 - The RubyGems page links to https://jdogo.dev; source and changelog links still go to GitHub.
 
 ## v3.0.2 (2026-12-08)
