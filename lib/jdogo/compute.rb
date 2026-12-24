@@ -1411,14 +1411,17 @@ module JDogo
       stripped.empty? ? q : stripped
     end
 
-    # The prompt that asks a model for a query expression, with the schema card of data. Only the schema view
-    # exists in this SDK: view: :full (the whole table) raises ArgumentError.
+    # The prompt that asks a model for a query expression. view: :schema (default) sends the schema card of
+    # data, no rows; view: :full sends the data itself as a JDogo AUTO data block (the instruction, "Data (N
+    # rows):" and the readable JDogo text, as in the other SDKs' query prompt). Any other view raises
+    # ArgumentError.
     def format_compute_prompt(question, data, view: :schema)
-      unless view.to_s == "schema"
-        raise ArgumentError, "Unknown view: #{view}. Only :schema is supported in the Ruby SDK."
+      q = question_for_compute(question)
+      case view.to_s
+      when "schema" then "#{COMPUTE_INSTRUCTION}\n\nSchema:\n#{generate_schema_card(data)}\n\nQuestion: #{q}"
+      when "full" then "#{COMPUTE_INSTRUCTION}\n\n#{DataPrompt.data_block(data)}\n\nQuestion: #{q}"
+      else raise ArgumentError, "Unknown view: #{view}. Expected 'schema' or 'full'."
       end
-
-      "#{COMPUTE_INSTRUCTION}\n\nSchema:\n#{generate_schema_card(data)}\n\nQuestion: #{question_for_compute(question)}"
     end
 
     # The routing prompt: an expression when the grammar can answer the question, else NEED_ROWS.

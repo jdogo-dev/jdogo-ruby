@@ -108,6 +108,7 @@ data = JDogo.decode(untrusted, max_expansion: 50_000_000)
 ```ruby
 rows = [{ "status" => "SHIPPED", "amount" => 0.1 }, { "status" => "OPEN", "amount" => 0.2 }]
 prompt = JDogo::Compute.format_compute_prompt("What is the total amount?", rows) # schema card, no rows
+# view: :full sends the rows themselves as JDogo instead of the schema card
 expr = JDogo::Compute.parse_compute_answer(model_reply)  # => "sum(amount)", or nil for NEED_ROWS / no expression
 res = JDogo::Compute.run_compute(expr, rows)              # => { ok: true, value: 0.3, matched_rows: 2, ... }
 JDogo::Compute.verify_result(expr, rows, res[:value])     # => "passed" (an independent recount)

@@ -1,0 +1,388 @@
+{
+ "note": "format_compute_prompt(question, data, view='full') of the Python SDK (jdogo/_compute.py): COMPUTE_INSTRUCTION, a blank line, then 'prompt'. Generated from the Python reference; the TypeScript and Java full views build the same text.",
+ "question": "How many rows? Respond with only the number.",
+ "cases": [
+  {
+   "name": "small",
+   "data": [
+    {
+     "status": "SHIPPED",
+     "amount": 10
+    },
+    {
+     "status": "OPEN",
+     "amount": null
+    }
+   ],
+   "prompt": "Data is a CSV table of all 2 rows (the complete result; nothing was left out): the first line (after '@') names the columns, then one row per line. '~' is null.\n\nData (2 rows):\n@status,amount\nSHIPPED,10\nOPEN,~\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "one",
+   "data": [
+    {
+     "status": "SHIPPED"
+    }
+   ],
+   "prompt": "Data is a CSV table of 1 row: the first line (after '@') names the columns, then one row per line.\n\nData (1 row):\n@status\nSHIPPED\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "numbered",
+   "data": [
+    {
+     "id": 1,
+     "city": "Rome",
+     "total": 1.5
+    },
+    {
+     "id": 2,
+     "city": "Lima",
+     "total": 3.0
+    },
+    {
+     "id": 3,
+     "city": "Oslo",
+     "total": 4.5
+    },
+    {
+     "id": 4,
+     "city": "Rome",
+     "total": 6.0
+    },
+    {
+     "id": 5,
+     "city": "Lima",
+     "total": 7.5
+    },
+    {
+     "id": 6,
+     "city": "Oslo",
+     "total": 9.0
+    },
+    {
+     "id": 7,
+     "city": "Rome",
+     "total": 10.5
+    },
+    {
+     "id": 8,
+     "city": "Lima",
+     "total": 12.0
+    },
+    {
+     "id": 9,
+     "city": "Oslo",
+     "total": 13.5
+    },
+    {
+     "id": 10,
+     "city": "Rome",
+     "total": 15.0
+    },
+    {
+     "id": 11,
+     "city": "Lima",
+     "total": 16.5
+    },
+    {
+     "id": 12,
+     "city": "Oslo",
+     "total": 18.0
+    },
+    {
+     "id": 13,
+     "city": "Rome",
+     "total": 19.5
+    },
+    {
+     "id": 14,
+     "city": "Lima",
+     "total": 21.0
+    },
+    {
+     "id": 15,
+     "city": "Oslo",
+     "total": 22.5
+    },
+    {
+     "id": 16,
+     "city": "Rome",
+     "total": 24.0
+    },
+    {
+     "id": 17,
+     "city": "Lima",
+     "total": 25.5
+    },
+    {
+     "id": 18,
+     "city": "Oslo",
+     "total": 27.0
+    },
+    {
+     "id": 19,
+     "city": "Rome",
+     "total": 28.5
+    },
+    {
+     "id": 20,
+     "city": "Lima",
+     "total": 30.0
+    },
+    {
+     "id": 21,
+     "city": "Oslo",
+     "total": 31.5
+    },
+    {
+     "id": 22,
+     "city": "Rome",
+     "total": 33.0
+    }
+   ],
+   "prompt": "Data is a CSV table of all 22 rows (the complete result; nothing was left out): the first line (after '@') names the columns, then one row per line. Rows are numbered 1., 2., ... to help counting; the numbers are not part of the data, and answers should not quote rows.\n\nData (22 rows):\n@id,city,total\n1. 1,Rome,1.5\n2. 2,Lima,3\n3. 3,Oslo,4.5\n4. 4,Rome,6\n5. 5,Lima,7.5\n6. 6,Oslo,9\n7. 7,Rome,10.5\n8. 8,Lima,12\n9. 9,Oslo,13.5\n10. 10,Rome,15\n11. 11,Lima,16.5\n12. 12,Oslo,18\n13. 13,Rome,19.5\n14. 14,Lima,21\n15. 15,Oslo,22.5\n16. 16,Rome,24\n17. 17,Lima,25.5\n18. 18,Oslo,27\n19. 19,Rome,28.5\n20. 20,Lima,30\n21. 21,Oslo,31.5\n22. 22,Rome,33\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "nested",
+   "data": [
+    {
+     "id": 1,
+     "customer": {
+      "name": "Ann",
+      "city": "Oslo"
+     },
+     "items": [
+      {
+       "sku": "A1",
+       "qty": 2
+      },
+      {
+       "sku": "B2",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "customer": {
+      "name": "Bo",
+      "city": "Rome"
+     },
+     "items": [
+      {
+       "sku": "C3",
+       "qty": 5
+      }
+     ]
+    }
+   ],
+   "prompt": "Data is a table of all 2 rows (the complete result; nothing was left out), one per line after the '@' header line. Each row's cells, in order: id, customer.name, customer.city, items. items is a list in [ ] with one entry per ';'; each entry is sku,qty.\n\nData (2 rows):\n@id,customer{name,city},items[]{sku,qty}\n1,Ann,Oslo,[A1,2;B2,1]\n2,Bo,Rome,[C3,5]\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "affix",
+   "data": [
+    {
+     "id": "ORD-1001",
+     "url": "https://x.io/a/1.png"
+    },
+    {
+     "id": "ORD-1002",
+     "url": "https://x.io/a/2.png"
+    },
+    {
+     "id": "ORD-1003",
+     "url": "https://x.io/a/3.png"
+    }
+   ],
+   "prompt": "Data is a CSV table of all 3 rows (the complete result; nothing was left out): the first line (after '@') names the columns, then one row per line. In column url (header 'url$.png'), every value ends with '.png'; the rows leave that part out.\n\nData (3 rows):\n@id,url$.png\nORD-1001,https://x.io/a/1\nORD-1002,https://x.io/a/2\nORD-1003,https://x.io/a/3\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "missing",
+   "data": [
+    {
+     "a": 1,
+     "b": 2
+    },
+    {
+     "a": 3
+    },
+    {
+     "b": 4
+    }
+   ],
+   "prompt": "Data is a CSV table of all 3 rows (the complete result; nothing was left out): the first line (after '@') names the columns, then one row per line. An empty cell means the row does not have that field.\n\nData (3 rows):\n@a,b\n1,2\n3,\n,4\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "sparse",
+   "data": [
+    {
+     "id": 1,
+     "k1": 1
+    },
+    {
+     "id": 2,
+     "k2": 2
+    },
+    {
+     "id": 3,
+     "k3": null
+    },
+    {
+     "id": 4,
+     "k4": 4
+    },
+    {
+     "id": 5,
+     "k5": 5
+    }
+   ],
+   "prompt": "Data has all 5 rows (the complete result; nothing was left out), one per line after the '@:' header line. Each row starts with id (comma-separated), then lists only the other fields it has, as name=value separated by spaces; a field not listed is missing from that row. '~' is null.\n\nData (5 rows):\n@:id\n1 k1=1\n2 k2=2\n3 k3=~\n4 k4=4\n5 k5=5\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "const",
+   "data": [
+    {
+     "kind": "user",
+     "n": 1
+    },
+    {
+     "kind": "user",
+     "n": 2
+    },
+    {
+     "kind": "user",
+     "n": 3
+    }
+   ],
+   "prompt": "Data is a CSV table of all 3 rows (the complete result; nothing was left out): the first line (after '@') names the columns, then one row per line. 'col=V' means every row has value V; that column is not repeated in the rows.\n\nData (3 rows):\n@kind=user,n\n1\n2\n3\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "keyed",
+   "data": {
+    "alice": {
+     "age": 30,
+     "city": "Oslo"
+    },
+    "bob": {
+     "age": 25,
+     "city": "Rome"
+    }
+   },
+   "prompt": "Data is a CSV table of all 2 rows (the complete result; nothing was left out): the first line (after '@') names the columns, then one row per line. '@{}': each row starts with its key name.\n\nData (2 rows):\n@{}age,city\nalice,30,Oslo\nbob,25,Rome\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "object",
+   "data": {
+    "name": "report",
+    "count": 3
+   },
+   "prompt": "Data is a CSV table of 1 row: the first line (after '@') names the columns, then one row per line. 'col=V' means every row has value V; that column is not repeated in the rows.\n\nData:\n@=name,count\nreport,3\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "empty",
+   "data": [],
+   "prompt": "JDogo: '@' header (^P prefix, $S suffix), rows newline-separated, '~' null.\n\nData:\n[]\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "wrapped",
+   "data": [
+    {
+     "id": 1,
+     "c": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    {
+     "id": 2,
+     "c": null
+    },
+    {
+     "id": 3,
+     "c": {
+      "x": 3,
+      "y": 4
+     }
+    }
+   ],
+   "prompt": "Data is a table of all 3 rows (the complete result; nothing was left out), one per line after the '@' header line. Each row's cells, in order: id, c. c is written as (x,y), left empty when missing. '~' is null.\n\nData (3 rows):\n@id,c?{x,y}\n1,(1,2)\n2,~\n3,(3,4)\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "wlist",
+   "data": [
+    {
+     "id": 1,
+     "it": [
+      {
+       "a": 1,
+       "b": 2
+      },
+      null
+     ]
+    },
+    {
+     "id": 2,
+     "it": [
+      {
+       "a": 3,
+       "b": 4
+      }
+     ]
+    }
+   ],
+   "prompt": "Data is a CSV table of all 2 rows (the complete result; nothing was left out): the first line (after '@') names the columns, then one row per line.\n\nData (2 rows):\n@id,it\n1,[{a:1,b:2},~]\n2,[{a:3,b:4}]\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "comma",
+   "data": [
+    {
+     "a,b": 1,
+     "c": 2
+    },
+    {
+     "a,b": 3,
+     "c": 4
+    }
+   ],
+   "prompt": "Data is a CSV table of all 2 rows (the complete result; nothing was left out): the first line (after '@') names the columns, then one row per line.\n\nData (2 rows):\n@\"a,b\",c\n1,2\n3,4\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "deep",
+   "data": [
+    {
+     "id": 1,
+     "o": {
+      "l": [
+       {
+        "s": 1,
+        "k": "z"
+       }
+      ],
+      "m": 2
+     }
+    },
+    {
+     "id": 2,
+     "o": {
+      "l": [
+       {
+        "s": 3,
+        "k": "z"
+       }
+      ],
+      "m": 4
+     }
+    }
+   ],
+   "prompt": "Data is a table of all 2 rows (the complete result; nothing was left out), one per line after the '@' header line. Each row's cells, in order: id, o.l, o.m. o.l is a list in [ ] with one entry per ';'; each entry is (s) or ~. 'col=V' means every row has value V; that column is not repeated in the rows.\n\nData (2 rows):\n@id,o{l[]?{s,k=z},m}\n1,[(1)],2\n2,[(3)],4\n\nQuestion: How many rows?"
+  },
+  {
+   "name": "scalars",
+   "data": [
+    1,
+    2,
+    3
+   ],
+   "prompt": "JDogo: '@' header (^P prefix, $S suffix), rows newline-separated, '~' null.\n\nData:\n[1,2,3]\n\nQuestion: How many rows?"
+  }
+ ]
+}
