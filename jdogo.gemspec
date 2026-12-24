@@ -9,14 +9,15 @@ Gem::Specification.new do |spec|
   spec.summary = "JDogo: a compact, lossless text format for JSON-like data in LLM prompts"
   spec.description = "Reads and writes JDogo (spec 2.3.1): compact, readable and typed documents, byte for byte " \
                      "the same as the Java, Python, TypeScript, Go, Dart, Swift, Rust, C# and PHP SDKs."
-  spec.homepage = "https://github.com/jdogo-dev/jdogo-ruby"
+  spec.homepage = "https://jdogo.dev"
   spec.license = "Apache-2.0"
   spec.required_ruby_version = ">= 3.1"
 
+  source = "https://github.com/jdogo-dev/jdogo-ruby"
   spec.metadata = {
     "homepage_uri" => spec.homepage,
-    "source_code_uri" => spec.homepage,
-    "changelog_uri" => "#{spec.homepage}/blob/main/CHANGELOG.md",
+    "source_code_uri" => source,
+    "changelog_uri" => "#{source}/blob/main/CHANGELOG.md",
     "rubygems_mfa_required" => "true"
   }
 

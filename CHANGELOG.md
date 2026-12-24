@@ -1,12 +1,15 @@
 # Changelog
 
-## Unreleased
+## v3.1.0 (2026-12-24)
+
+All 11 JDogo SDKs are released together as 3.1.0, on jdogo-spec `471a217` (218 shared compute cases).
 
 - **Compute (`JDogo::Compute`)**, ported from the Python, TypeScript and Java SDKs: `run_compute` evaluates a model's query expression (count, count distinct, sum, avg, min, max, median, group by, ratio, percent, with `where` filters, nested fields and lists) over rows; `verify_result` recounts it independently; `generate_schema_card`, `format_compute_prompt`, `format_routing_prompt`, `parse_compute_answer`, `need_rows?` and the `COMPUTE_INSTRUCTION` / `COMPUTE_ROUTING_INSTRUCTION` text are byte for byte those of the other SDKs. Model text is parsed, never executed.
 - **Exact sums:** `sum` adds each value as the decimal it is written as (0.1 + 0.2 is 0.3) and returns a Float when a Float holds the total exactly, an Integer for a larger whole total, else its digits as a String; `avg` divides the exact total; `median` takes the midpoint without overflow; Infinity or NaN in an aggregate is an error ("out of range"); `verify_result` recounts whole sums exactly, so a rounded total is a `mismatch`. No new gem dependency (Rational, not BigDecimal).
 - **Exact group-by scores:** `top`/`bottom`/`rank` group by `sum` or `avg` rank groups by their exact totals (A with 1e14 + 0.001 - 1e14 beats B with 0.0005), and ties compare exactly; `verify_result` recounts decimal sums and averages from the values as written, so a total of 0.001 after cancellation is `passed`.
 - The Ruby SDK has no `ask()`: compute is its own module, and `format_compute_prompt` has the schema view only.
-- Tests run all 210 shared compute vectors (`spec/fixtures/compute_vectors.json`) and the instruction vectors; the spec submodule moves to jdogo-spec `abe7adc`.
+- Tests run all 218 shared compute vectors (`spec/fixtures/compute_vectors.json`) and the instruction vectors; the spec submodule moves to jdogo-spec `471a2dc`.
+- The RubyGems page links to https://jdogo.dev; source and changelog links still go to GitHub.
 
 ## v3.0.2 (2026-12-08)
 
