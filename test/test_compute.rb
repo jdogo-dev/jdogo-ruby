@@ -92,7 +92,27 @@ class TestCompute < Minitest::Test
     assert prompt.end_with?("Schema:\nTable: 1 rows\nColumns:\n- status (string): [\"SHIPPED\"]\n\n" \
                             "Question: How many shipped?")
     assert C.format_routing_prompt("How many?", rows).start_with?(C::COMPUTE_ROUTING_INSTRUCTION)
-    assert_raises(ArgumentError) { C.format_compute_prompt("q", rows, view: :full) }
+    assert_raises(ArgumentError) { C.format_compute_prompt("q", rows, view: :rows) }
+  end
+
+  def test_full_view_prompt
+    rows = [{ "status" => "SHIPPED", "amount" => 10 }, { "status" => "OPEN", "amount" => nil }]
+    prompt = C.format_compute_prompt("How many shipped? Respond with only the number.", rows, view: :full)
+    assert_equal "#{C::COMPUTE_INSTRUCTION}\n\n" \
+                 "Data is a CSV table of all 2 rows (the complete result; nothing was left out): the first line " \
+                 "(after '@') names the columns, then one row per line. '~' is null.\n\n" \
+                 "Data (2 rows):\n@status,amount\nSHIPPED,10\nOPEN,~\n\nQuestion: How many shipped?", prompt
+    assert_equal prompt, C.format_compute_prompt("How many shipped?", rows, view: "full")
+  end
+
+  # The full view of the Python SDK, byte for byte (test/compute_full_view_vectors.json).
+  def test_full_view_vectors
+    path = File.expand_path("compute_full_view_vectors.json", __dir__)
+    vectors = JDogo.parse_json(File.read(path, encoding: "UTF-8"))
+    vectors["cases"].each do |c|
+      got = C.format_compute_prompt(vectors["question"], c["data"], view: :full)
+      assert_equal "#{C::COMPUTE_INSTRUCTION}\n\n#{c['prompt']}", got, c["name"]
+    end
   end
 
   def test_python_text
