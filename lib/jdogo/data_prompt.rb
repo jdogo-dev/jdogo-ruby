@@ -66,7 +66,7 @@ module JDogo
       rows_text = count_text(rows)
       out = if nested
               "Data is a table of #{rows_text}, one per line after the '@' header line. Each row's cells, in " \
-               "order: #{'key, ' if keyed}#{cells.join(', ')}."
+              "order: #{'key, ' if keyed}#{cells.join(', ')}."
             else
               s = "Data is a CSV table of #{rows_text}: the first line (after '@') names the columns, then one " \
                    "row per line."
