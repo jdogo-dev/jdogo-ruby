@@ -1023,13 +1023,17 @@ module JDogo
               next if v.nil?
               return failure("Non-numeric value in #{sub.name}: #{py_str(v)}") unless num?(v)
 
-              vals << v.to_f
+              vals << v
             end
           end
           score = if vals.empty? then sub.name == "sum" ? 0.0 : nil
-                  elsif sub.name == "sum" then vals.inject(0.0, :+)
+                  elsif vals.any? { |v| v.is_a?(Float) && !v.finite? }
+                    total = vals.inject(0.0) { |a, v| a + v.to_f }
+                    sub.name == "sum" ? total : total / vals.length
                   else
-                    vals.inject(0.0, :+) / vals.length
+                    # the exact total, rounded once: groups rank by the totals they report
+                    total = vals.sum(Rational(0)) { |v| as_written(v) }
+                    (sub.name == "sum" ? total : total / vals.length).to_f
                   end
         end
         scores << [score, idx, key] unless score.nil?
@@ -1044,9 +1048,9 @@ module JDogo
       if g.limit && g.limit > 1
         sign = g.order == "top" ? -1 : 1
         ordered = scores.sort_by { |s, i, _k| [sign * s, i] }
-        if ordered.length > g.limit && (ordered[g.limit - 1][0] - ordered[g.limit][0]).abs < 1e-9
+        if ordered.length > g.limit && ordered[g.limit - 1][0] == ordered[g.limit][0]
           cut = ordered[g.limit - 1][0]
-          tied = ordered.select { |s, _i, _k| (s - cut).abs < 1e-9 }.map { |e| py_str(e[2]) }
+          tied = ordered.select { |s, _i, _k| s == cut }.map { |e| py_str(e[2]) }
           return failure("Tie at position #{g.limit} between groups: #{tied.join(', ')}")
         end
         return ok.call(ordered.first(g.limit).map { |e| e[2] })
@@ -1055,7 +1059,7 @@ module JDogo
 
       ordered = scores.sort_by { |s, i, _k| [g.order == "top" ? -s : s, i] }
       best = ordered[0][0]
-      tied = ordered.select { |s, _i, _k| (s - best).abs < 1e-9 }
+      tied = ordered.select { |s, _i, _k| s == best }
       if tied.length > 1
         return failure("Tie between groups: #{tied.sort_by { |e| e[1] }.map { |e| py_str(e[2]) }.join(', ')}")
       end
@@ -1150,8 +1154,8 @@ module JDogo
       end
     end
 
-    # The float nearest the exact sum of the given floats (Python's math.fsum).
-    def fsum(values) = values.sum(Rational(0)) { |v| v.to_f.to_r }.to_f
+    # The exact total of the values as written (0.001 + 1e14 - 1e14 is 0.001), kept apart from exact_sum.
+    def written_total(values) = values.sum(Rational(0)) { |v| v.is_a?(Integer) ? v : Rational(v.to_s) }
 
     def whole?(v) = v.is_a?(Integer) || (v.is_a?(Float) && v.finite? && v == v.floor)
 
@@ -1186,12 +1190,12 @@ module JDogo
         # past 2**53 cannot agree with a rounded one
         return values.sum { |v| v.is_a?(Integer) ? v : Rational(v.to_s).to_i } if values.all? { |v| whole?(v) }
 
-        return fsum(values)
+        return written_total(values).to_f
       end
       return nil if values.empty?
 
       case agg.name
-      when "avg" then values.sum(Rational(0)) { |v| v.fdiv(values.length).to_r }.to_f # divide first
+      when "avg" then (written_total(values) / values.length).to_f
       when "min" then first_extreme(values) { |a, b| a < b }
       when "max" then first_extreme(values) { |a, b| a > b }
       when "median"

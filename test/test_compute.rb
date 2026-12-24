@@ -38,6 +38,16 @@ class TestCompute < Minitest::Test
     assert_equal "passed", C.verify_result("sum(x)", [{ "x" => 1e16 }, { "x" => 0.5 }], "10000000000000000.5")
   end
 
+  def test_group_by_ranks_exact_totals
+    rows = [{ "team" => "A", "v" => 100_000_000_000_000 }, { "team" => "A", "v" => 0.001 },
+            { "team" => "A", "v" => -100_000_000_000_000 }, { "team" => "B", "v" => 0.0005 }]
+    assert_equal "A", C.run_compute("top group by team with sum(v)", rows)[:value]
+    assert_equal "B", C.run_compute("bottom group by team with sum(v)", rows)[:value]
+    assert_equal 0.001, C.run_compute('sum(v) where team = "A"', rows)[:value]
+    assert_equal "passed", C.verify_result('sum(v) where team = "A"', rows, 0.001)
+    assert_match(/\Amismatch: /, C.verify_result('sum(v) where team = "A"', rows, 0))
+  end
+
   def test_limits
     long_expr = "count where #{(['active = true'] * 600).join(' and ')}"
     assert_equal "Expression too long", C.run_compute(long_expr, [{ "active" => true }])[:error]

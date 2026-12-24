@@ -47,7 +47,7 @@ class TestComputeConformance < Minitest::Test
   end
 
   def test_all_compute_vectors
-    assert_equal 210, vectors.length
+    assert_equal 218, vectors.length
     vectors.each do |v|
       name = v["name"]
       case v["type"]
