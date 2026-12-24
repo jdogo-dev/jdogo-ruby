@@ -94,7 +94,7 @@ module JDogo
     # ratio(A, B) = A / B; percent(A) = 100 * A / row count; percent(A, B) = 100 * A / B.
     Ratio = Struct.new(:num, :den, :percent) do
       def name = percent ? "percent" : "ratio"
-      def to_s = "#{name}(#{num}#{den.nil? ? '' : ", #{den}"})"
+      def to_s = "#{name}(#{num}#{", #{den}" unless den.nil?})"
     end
 
     Or = Struct.new(:left, :right) do
@@ -1517,7 +1517,7 @@ module JDogo
         return "#{sign}#{body}"
       end
       e = point - 1
-      "#{sign}#{digits[0]}#{digits.length > 1 ? ".#{digits[1..]}" : ''}e#{e.negative? ? '-' : '+'}" \
+      "#{sign}#{digits[0]}#{".#{digits[1..]}" if digits.length > 1}e#{e.negative? ? '-' : '+'}" \
         "#{e.abs.to_s.rjust(2, '0')}"
     end
 
