@@ -9,6 +9,7 @@ require_relative "jdogo/encoder"
 require_relative "jdogo/readable"
 require_relative "jdogo/decoder"
 require_relative "jdogo/legacy"
+require_relative "jdogo/compute"
 
 # JDogo reads and writes JDogo, a compact, lossless text format for JSON-like data, aimed at LLM
 # prompts and APIs. It implements JDogo spec 2.3.2 and writes the same bytes as the Java, Python,
