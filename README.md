@@ -101,13 +101,27 @@ readable = JDogo.encode(events, mode: :readable)
 data = JDogo.decode(untrusted, max_expansion: 50_000_000)
 ```
 
+## Compute: exact answers about a table
+
+`JDogo::Compute` lets a model answer with a short query expression instead of a number, and evaluates it exactly over your rows. Model text is parsed, never executed.
+
+```ruby
+rows = [{ "status" => "SHIPPED", "amount" => 0.1 }, { "status" => "OPEN", "amount" => 0.2 }]
+prompt = JDogo::Compute.format_compute_prompt("What is the total amount?", rows) # schema card, no rows
+expr = JDogo::Compute.parse_compute_answer(model_reply)  # => "sum(amount)", or nil for NEED_ROWS / no expression
+res = JDogo::Compute.run_compute(expr, rows)              # => { ok: true, value: 0.3, matched_rows: 2, ... }
+JDogo::Compute.verify_result(expr, rows, res[:value])     # => "passed" (an independent recount)
+```
+
+Sums are exact (0.1 + 0.2 is 0.3; a total no Float holds comes back as an Integer or a digit String), and `verify_result` gives `mismatch` for a rounded total. The results match the Python, TypeScript and Java SDKs on every shared vector.
+
 Full API & examples: **[jdogo.dev/docs/sdk/ruby](https://jdogo.dev/docs/sdk/ruby)**.
 
 ---
 
 ## Not in this release
 
-This gem is the codec. The AI helpers of the other SDKs (`ask()` and compute, the prompt builder and its instructions, the optimizer, MCP, context sync), the streaming reader and writer, and writing JDogo 1.x text are not included.
+This gem is the codec and compute. The other AI helpers of the other SDKs (`ask()`, the full-data compute prompt, the optimizer, MCP, context sync), the streaming reader and writer, and writing JDogo 1.x text are not included.
 
 <details>
 <summary><strong>Values and type mapping</strong></summary>
