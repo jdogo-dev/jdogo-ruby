@@ -39,9 +39,9 @@ module JDogo
                else
                  "Each row starts with #{cols.gsub(',', ', ')} (comma-separated), then lists"
                end
-        return "Data has #{count_text(rows)}, one per line after the '@:' header line. #{lead}" \
-               " only the other fields it has, as name=value separated by spaces; a field not listed is missing" \
-               " from that row.#{" '~' is null." if payload.include?("=~") || payload.include?(",~")}"
+        return "Data has #{count_text(rows)}, one per line after the '@:' header line. #{lead} " \
+               "only the other fields it has, as name=value separated by spaces; a field not listed is missing " \
+               "from that row.#{" '~' is null." if payload.include?('=~') || payload.include?(',~')}"
       end
       nl = payload.index("\n")
       header = nl.nil? ? payload[1..] : payload[1...nl]
@@ -65,10 +65,10 @@ module JDogo
       nested = describe(specs, cells, notes, "", "")
       rows_text = count_text(rows)
       out = if nested
-              +"Data is a table of #{rows_text}, one per line after the '@' header line. Each row's cells, in " \
+              "Data is a table of #{rows_text}, one per line after the '@' header line. Each row's cells, in " \
                "order: #{'key, ' if keyed}#{cells.join(', ')}."
             else
-              s = +"Data is a CSV table of #{rows_text}: the first line (after '@') names the columns, then one " \
+              s = "Data is a CSV table of #{rows_text}: the first line (after '@') names the columns, then one " \
                    "row per line."
               s << " '@{}': each row starts with its key name." if keyed
               s
@@ -248,7 +248,7 @@ module JDogo
       if rows >= NUMBER_ROWS_FROM
         lines = data.split("\n", -1)
         data = lines[0] + lines[1..].each_with_index.map { |line, i| "\n#{i + 1}. #{line}" }.join
-        head = "#{instruction.empty? ? '' : "#{instruction} "}#{ROW_NUMBER_NOTE}\n\n"
+        head = "#{"#{instruction} " unless instruction.empty?}#{ROW_NUMBER_NOTE}\n\n"
       end
       "#{head}Data (#{rows} #{rows == 1 ? 'row' : 'rows'}):\n#{data}\n\nQuestion: #{question}"
     end
