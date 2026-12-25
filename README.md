@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://rubygems.org/gems/jdogo"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/rubygems.svg" alt="RubyGems v3.1.0"></a>
+  <a href="https://rubygems.org/gems/jdogo"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/rubygems.svg" alt="RubyGems v3.1.1"></a>
   <a href="https://www.ruby-lang.org"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/ruby-ver.svg" alt="Ruby 3.1+"></a>
   <a href="https://github.com/jdogo-dev/jdogo-spec"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/spec.svg" alt="Spec 2.3.2"></a>
   <a href="https://www.apache.org/licenses/LICENSE-2.0"><img src="https://raw.githubusercontent.com/jdogo-dev/jdogo/main/docs/images/readme/badges/license.svg" alt="Apache-2.0"></a>
@@ -122,7 +122,7 @@ Full API & examples: **[jdogo.dev/docs/sdk/ruby](https://jdogo.dev/docs/sdk/ruby
 
 ## Not in this release
 
-This gem is the codec and compute. The other AI helpers of the other SDKs (`ask()`, the full-data compute prompt, the optimizer, MCP, context sync), the streaming reader and writer, and writing JDogo 1.x text are not included.
+This gem is the codec and compute (with both compute prompt views). The other AI helpers of the other SDKs (`ask()`, the optimizer, MCP, context sync), the streaming reader and writer, and writing JDogo 1.x text are not included.
 
 <details>
 <summary><strong>Values and type mapping</strong></summary>
