@@ -24,8 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The shared fixtures: jdogo-spec at the commit the 'spec' submodule pins. jdogo-spec is private, so this
-      # step uses SUBMODULES_TOKEN, which needs read access to jdogo-spec only.
+      # The shared fixtures: jdogo-spec (public) at the commit the 'spec' submodule pins.
       - name: Spec commit
         id: spec
         shell: bash
@@ -35,7 +34,6 @@ jobs:
           repository: jdogo-dev/jdogo-spec
           ref: ${{ steps.spec.outputs.sha }}
           path: spec
-          token: ${{ secrets.SUBMODULES_TOKEN }}
           persist-credentials: false
       - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
